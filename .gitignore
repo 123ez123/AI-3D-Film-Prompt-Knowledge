@@ -3,4 +3,6 @@
 *.bak
 exports/
 node_modules/
+.env
+05_项目资产/RunningHub生成/
 

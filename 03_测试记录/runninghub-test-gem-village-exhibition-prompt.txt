@@ -1,0 +1,38 @@
+Create a production visual anchor frame for a high-end 3D animated feature film, Scene 04: Gem Village Square, daytime exterior, Fluorite Treasure Exhibition.
+
+Reference roles:
+Image 1 is the strict character design reference for Fluorite Fairy.
+Image 2 is the strict environment reference for Gem Village Square.
+Image 3 is the reference for the small shell crown accessory style.
+Image 4 is the reference for the handmade treasure exhibition table and sign style.
+
+Preserve the approved assets. Do not redesign Fluorite Fairy or Gem Village.
+
+Scene:
+In Gem Village Square, Fluorite Fairy proudly presents her upgraded handmade mini exhibition stall called "Fluorite Treasure Exhibition". The same personal treasures she almost sold have returned: a glowing crystal ball, glass pendants, fluorescent stone brooches, shell bracelets, diamond hair ties, pearl-like beads, mineral charms, and tiny shiny trinkets. Each important treasure has a small handwritten story card beside it.
+
+Fluorite Fairy stands beside the stall as the emotional focus, proudly introducing the treasures with comic collector confidence. She wears her approved white-blue-purple outfit, turquoise-green long hair, blue-green eyes, pointed ears, translucent crystal skirt edge, elegant smaller crystal headpiece, plus a small newly bought shell crown accessory inspired by the shell fairy reference. The shell crown is small, cute, visible, and secondary, not a large royal crown.
+
+Make Fluorite physically grounded in the same outdoor space. No artificial outer glow, no halo outline, no cutout edges, no floating character. Her feet touch the mosaic ground naturally with soft contact shadows and subtle occlusion.
+
+The stall should feel handmade and personal: wooden table, pastel cloth, simple trays, small stands, paper story cards, charming handmade arrangement. Keep shiny treasures, but avoid luxury jewelry store density.
+
+Include a few fairy visitors holding phones to take photos, but keep them secondary and softly layered. The mood is comedic and triumphant: yesterday's cheap five-yuan decluttering stall has become a sentimental treasure exhibition.
+
+Environment:
+Gem Village Square with warm desert rock cliffs, white-pink gem village buildings, colorful glass doors, crystal ornaments, palm plants, sunny square, colorful mosaic ground.
+
+Composition:
+35mm cinematic medium-wide shot, eye-level but slightly over the table corner. Use a few blurred shiny objects or visitor phones as soft foreground. Fluorite and the handmade exhibition sign are middle-ground focus. Gem Village buildings and visitors are softly layered in the background. Clear foreground-middle-background depth.
+
+Lighting and integration:
+Warm clear daytime sunlight from upper left, soft desert bounce light from peach stone ground and pink-white village walls, clean contact shadows under the stall, sign, characters, visitors, and display objects. Warm bounce light should affect Fluorite's turquoise hair, white-blue outfit, shell crown, crystal skirt edge, and wooden display table. Crystals are transparent, prismatic, sunlit, with controlled highlights rather than LED glow. Very light warm desert air depth, bright and clear, not gray.
+
+Materials:
+Handmade wood table and sign, parchment story cards, translucent crystal ball, polished glass, shell and pearl accessories, brushed gold trim, warm stone, soft fabric, natural skin shading, detailed hair. Premium 3D animated feature film render, tactile, polished, warm, comedic.
+
+Text:
+The main wooden sign should read "萤石珍宝展览馆" if Chinese text is supported. If text is unreliable, make the sign look handmade with simple readable-like marks and leave space for later typography.
+
+Avoid:
+changing Fluorite's approved design, oversized shell crown, oversized shoulder crystals, crystal armor, luxury jewelry store, modern museum booth, professional retail counter, overlarge crowd, foreground visitors stealing focus, overglowing crystals, separate studio lighting, floating character, missing contact shadows, artificial outer glow, halo outline, cluttered messy composition, plastic skin, cheap game render, logo, watermark.

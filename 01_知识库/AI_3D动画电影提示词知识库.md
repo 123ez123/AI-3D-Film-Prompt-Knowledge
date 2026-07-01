@@ -1,6 +1,6 @@
 # AI 3D 动画电影提示词知识库
 
-更新时间：2026-06-30
+更新时间：2026-07-01
 
 用途：这是一个长期补充的提示词知识库，专门服务 AI 全流程制作 3D 动画电影。以后新的有效经验、测试结论、提示词模板、参考资料筛选规则，都可以继续追加到这里。
 
@@ -776,7 +776,569 @@ no artificial grain
 
 ---
 
-# 15. 后续知识库追加规则
+# 15. 固定资产人物与场景不融合时的修复流程
+
+结论：
+
+当人物和场景来自不同上游资产，或者前景人物、室内背景、门外角色看起来像三层合成时，不要直接写“变好看”。这类问题本质是“资产融合 / 合成修复”，要按顺序修：
+
+```text
+先融合光源与空间关系 → 再救回美感和材质高光 → 最后修透视、比例和地面关系
+```
+
+适用场景：
+
+- 人物和背景风格各自好看，但放一起像贴上去。
+- 前景角色太亮、太干净、太棚拍，背景偏灰、偏软。
+- 水晶、金属、发丝、服装过曝或像自发光。
+- 修融合后画面变灰蒙蒙、低对比、不通透。
+- 光色融合后，门框、墙线、人物比例、地面关系出现透视问题。
+
+不要一上来重画：
+
+```text
+make it more beautiful, more cinematic, ultra detailed
+```
+
+这会让模型重新设计画面，角色、姿势、服装、构图容易漂。
+
+正确任务定义：
+
+```text
+Do not redesign the scene. This is a lighting, integration, material, and perspective correction pass only.
+Preserve all characters, costumes, poses, composition, camera angle, and scene layout.
+```
+
+## 第一步：融合光源、阴影、色彩污染和空气层
+
+目标：让人物、场景、远处角色共享同一套物理空间。
+
+关键控制词：
+
+```text
+single shared lighting system
+same key light direction
+natural contact shadows
+subtle ambient occlusion
+environment bounce light
+color spill from walls and floor
+same lens and depth of field
+light atmospheric depth
+```
+
+可复制提示词：
+
+```text
+Do not redesign the scene. This is a lighting and integration pass only. Preserve all characters, costumes, poses, composition, camera angle, and scene layout.
+
+Improve the integration between the characters and the environment. Make all elements feel like they exist in the same physical space and share one cinematic lighting system.
+
+Use one unified motivated light source from the main visible opening or practical light in the scene. The foreground character should receive the same light direction as the room and background, not separate studio lighting.
+Add natural contact shadows under the chin, arms, hands, hair, costume pieces, feet, props, and all overlap areas. Add subtle ambient occlusion where the character overlaps the background.
+Add environment color spill: wall color, floor color, window light, doorway light, and nearby objects should softly influence skin, hair, fabric, metal, and crystals.
+Add a light atmospheric layer between foreground, middle ground, and background to create depth, but keep the subject clear.
+
+Reduce the cutout feeling. The final image should feel physically staged in one room, not composited from separate renders.
+```
+
+注意：
+
+不要把雾、柔化、muted colors 写太重，否则下一步会变灰。
+
+## 第二步：融合后救回美感，避免灰蒙蒙
+
+问题表现：
+
+融合修复后常见副作用是黑位被抬高、中间调发灰、水晶和金属高光死掉，画面虽然统一但不好看。
+
+关键控制词：
+
+```text
+This is not a desaturation pass.
+clear cinematic contrast
+clean blacks
+clear midtones
+controlled sparkling highlights
+rich pastel color separation
+transparent glossy prismatic crystals
+light atmosphere only near the doorway or background
+```
+
+可复制提示词：
+
+```text
+Preserve the current unified lighting and character-scene integration, but restore a more beautiful, clear, high-end cinematic look.
+
+This is not a desaturation pass. Do not make the image gray, muddy, low contrast, or washed out.
+Keep the shared lighting system, but increase clean sunlight sparkle, controlled highlights, and richer color separation.
+
+Increase cinematic contrast with clean blacks and clear midtones. Restore richer pastel colors in crystals, stained glass, costume details, hair accents, and key props.
+Keep walls and background warm and elegant, not dull or dirty.
+Reduce heavy gray haze inside the room. Keep only a very light atmospheric layer near the doorway or distant background for depth.
+
+Make crystals transparent, glossy, and prismatic again, with controlled rainbow refraction and small bright specular highlights. They should sparkle, but not glow like LED lights.
+Make gold ornaments warmer and more reflective. Keep skin soft and natural, not flat or plastic.
+
+Final look: integrated but still beautiful, clear, luminous, elegant, colorful, cinematic.
+```
+
+反面提示词：
+
+```text
+muted colors, soft haze, low contrast, subtle everything
+```
+
+这些词适量有用，用多了会把画面压成“高级灰滤镜”。
+
+## 第三步：修透视、比例、地面和消失点
+
+问题表现：
+
+光色融合后，模型可能把相机系统弄松：前景人物、墙面、门框、远处人物不共享同一个焦距、地平线、消失点和地面平面。
+
+关键控制词：
+
+```text
+perspective correction pass only
+single 50mm cinema camera
+consistent horizon line
+shared vanishing points
+ground-plane alignment
+straight vertical lines
+correct scale relative to the doorway
+natural feet contact shadows
+```
+
+可复制提示词：
+
+```text
+Do not change the lighting or redesign the scene. Correct only the camera perspective, scale, horizon line, vanishing points, and ground-plane alignment.
+Preserve the current improved lighting, color grading, materials, character designs, costumes, poses, and composition as much as possible.
+
+Fix the camera perspective so the foreground character, interior room, doorway, floor, wall panels, and background character all share one consistent 50mm cinema camera.
+Use one stable eye-level camera with a consistent horizon line.
+Align the doorway, wall panels, floor lines, wooden trim, window or stained-glass edges to the same vanishing point system.
+Keep vertical architectural lines straight and believable.
+
+Make the background character match the correct distance and scale relative to the door frame or opening. The character should feel physically standing in the background space, not pasted onto the doorway.
+Unify the indoor floor plane and outdoor ground plane through the doorway. Add subtle contact shadows where feet, plant pots, furniture, and props meet the ground.
+
+Remove wide-angle distortion, fisheye feeling, warped walls, tilted door frames, floating feet, and mismatched scale.
+```
+
+## 第四步：推荐修复顺序
+
+一次不要修太多，按这个顺序迭代：
+
+```text
+1. 融合 pass：统一光源、阴影、色彩污染、空气层。
+2. 美术增强 pass：救回清透、高光、色彩、材质质感。
+3. 透视校正 pass：统一相机、地平线、消失点、比例、地面关系。
+4. 最终清洁 pass：轻微降噪、去脏纹理、保持当前成功结果。
+```
+
+一句话原则：
+
+```text
+固定资产不融合时，核心不是“重画得更美”，而是做合成级修复：统一光源、统一材质响应、统一镜头、统一调色、统一空间透视。
+```
+
+---
+
+# 16. 固定分镜中局部角色设定错误的替换修复
+
+结论：
+
+当分镜整体已经好看，但某个局部角色设定没有按设定图走时，不要写“重新生成正确角色”。这会导致脸、姿势、构图、光线、场景一起漂。正确做法是把任务定义成：
+
+```text
+局部角色设定修复 / local character design correction pass
+```
+
+也就是：
+
+```text
+图1作为主分镜画面，锁定构图、姿势、光线、场景。
+图2只作为错误局部的设定参考，不复制图2的姿势、构图、全身布局。
+```
+
+适用场景：
+
+- 分镜图里某个角色的手臂、袖套、肩饰、武器、配件生成错了。
+- 前景人物姿势和表情很好，只想替换错误局部。
+- 设定图里有正确服装/道具细节，但不想把整张分镜重画成设定图。
+- 局部重绘/遮罩修复时，需要强约束“只改遮罩区域”。
+
+核心写法：
+
+```text
+Use Image 1 as the main storyboard frame.
+Use Image 2 only as the character design reference for the specific incorrect part.
+This is a local character design correction pass only.
+Preserve the composition, camera angle, lighting, background, face, expression, pose, and overall cinematic look from Image 1.
+Correct only the incorrect part according to Image 2.
+```
+
+反面写法：
+
+```text
+Make the character look like Image 2.
+Regenerate the character with the correct design.
+Use Image 2 as reference.
+```
+
+问题：
+
+- “像图2”太宽泛，模型会复制设定图的 T pose、正面展示、黑底、全身比例。
+- “重新生成角色”会让脸、姿势、构图、手部位置、光线都改变。
+- “Use Image 2 as reference”没有说明参考哪一部分，容易把整套设定图的布局带进分镜。
+
+推荐结构：
+
+```text
+【主图用途】
+Image 1 = 主分镜，保留构图、镜头、光线、场景、表演。
+
+【设定图用途】
+Image 2 = 只参考某个局部的正确设计，例如手臂、袖套、肩饰、武器。
+
+【任务定义】
+local character design correction pass only，不重画整张图。
+
+【保留项】
+点名保留脸、表情、发型、姿势、手的位置、身体服装、背景、光线、色调、门外角色等。
+
+【只修正】
+点名错误局部，并说明正确设定是什么。
+
+【材质和光照融合】
+新局部要吃原分镜光线，有接触阴影、环境遮蔽、同样色温和材质响应。
+
+【限制】
+不要改变身份、脸、姿势、构图、场景，不要复制设定图姿势，不要增加额外元素。
+```
+
+手臂/袖套替换案例可复制提示词：
+
+```text
+Use Image 1 as the main storyboard frame. Use Image 2 only as the character design reference for the foreground character's correct arm and sleeve design.
+
+This is a local character design correction pass only.
+Preserve the full composition, camera angle, lighting, background, secondary characters, foreground character's face, expression, hairstyle, costume body, hand pose, and overall cinematic look from Image 1.
+
+Correct only the foreground character's arms, shoulders, sleeves, bracelets, and the incorrect accessories around the arms.
+Replace the incorrect arm design in Image 1 with the correct arm and sleeve design from Image 2.
+
+Describe the correct design clearly:
+bare upper arms if shown in the reference,
+correct translucent or fabric sleeve shape,
+correct color gradient,
+correct trim color,
+correct bracelet or cuff details,
+correct amount and position of ornaments.
+
+Remove the wrong design:
+no oversized crystal clusters attached to the arms,
+no incorrect shoulder armor,
+no glowing accessories that are not in the reference,
+no extra decorations.
+
+Keep the hands in the same pose and position from Image 1, with correct finger anatomy.
+Integrate the corrected arms naturally into Image 1 lighting. The new arm design should receive the same key light, fill light, rim light, shadows, contact shadows, ambient occlusion, and color grading as the original storyboard frame.
+
+Do not copy Image 2's pose, T-pose, full-body layout, black background, character scale, or camera angle.
+Do not change the face, eyes, mouth, hair, head accessory, body outfit, pose, hand position, background, secondary characters, camera perspective, or color grading.
+Do not turn this into a new image.
+```
+
+局部重绘遮罩建议：
+
+```text
+遮罩只圈错误局部和它与身体连接的边缘区域。
+如果是手臂错误，遮罩肩膀、上臂、前臂、袖套、错误饰品，以及少量连接边缘。
+尽量不要遮到脸、眼睛、嘴巴、头发主体、手掌、背景、其他角色。
+```
+
+关键原则：
+
+```text
+设定图只负责“正确局部是什么”，主分镜负责“画面其他一切不变”。
+```
+
+---
+
+# 17. 场景锚定图的生产标准与迭代策略
+
+结论：
+
+场景锚定图不是“漂亮概念图”，而是后续分镜生成的生产基准。它必须同时满足：
+
+```text
+资产准确 + 电影感 + 可延展 + 可复用
+```
+
+如果只追求漂亮，角色和场景会漂；如果只追求资产准确，画面会像设定检查图，缺少电影感。正确方法是：
+
+```text
+先资产锁定 → 再电影镜头调度 → 最后局部修复
+```
+
+## 一、启动前必须先看完剧本和资产
+
+在项目分镜启动前，不能直接写锚定图提示词。必须先分析：
+
+```text
+1. 剧本核心情绪：喜剧、冒险、温情、悬疑、史诗等。
+2. 主要场景功能：日常空间、冲突空间、情绪空间、动作空间、转场空间。
+3. 重复出现的空间：哪些场景需要主视觉锚点，哪些可以共用。
+4. 人物设定：服装、发型、道具、比例、材质、颜色是否固定。
+5. 场景设定：空间布局、镜头可用区域、道具、门窗、光源、材质。
+6. 关键戏剧动作：这个场景后续分镜最常用的动作和表演是什么。
+```
+
+需要向用户索取的资产：
+
+```text
+角色设定图：主角、对手、配角，最好有正面/侧面/背面。
+场景设定图：室内、外立面、关键道具、空间布局。
+道具设定图：手机、剪刀、袋子、会员卡、小抄等剧情道具。
+质感参考：用户认可的 3D 动画电影画质、光线、材质参考。
+反面案例：用户不想要的灰、塑料、页游、写实照片感等。
+```
+
+## 二、视觉锚点不是三张随便换风格
+
+给三个方向时，不能只是换颜色或滤镜。三个方向应该分别承担生产意义：
+
+```text
+方向 A：稳定商业 3D 动画方向
+目标：最稳、最清楚、适合批量分镜。
+
+方向 B：世界观/美术强化方向
+目标：强化场景独特性、材质系统、空间记忆点。
+
+方向 C：电影叙事调度方向
+目标：服务本场戏最关键的表演、镜头关系、情绪节奏。
+```
+
+评估标准：
+
+```text
+1. 是否严格尊重角色设定。
+2. 是否严格尊重场景布局。
+3. 是否能服务剧本中的关键动作和情绪。
+4. 是否有前景、中景、背景层次。
+5. 是否有明确主光方向和电影级布光。
+6. 是否能作为后续多个分镜的视觉参考。
+7. 是否只是漂亮单张，而不是生产锚点。
+```
+
+## 三、资产锁定版和电影感版要分阶段做
+
+第一阶段：资产锁定版
+
+目标不是最漂亮，而是先验证角色和场景没有漂。
+
+关键写法：
+
+```text
+Use the uploaded references with strict roles:
+Image 1 is the strict character design reference for [角色A].
+Image 2 is the strict character design reference for [角色B].
+Image 3 is the strict environment layout reference for [场景].
+
+Do not redesign the characters or the environment.
+Match the approved costume structure, hairstyle, accessories, color palette, body proportions, room layout, furniture placement, props, materials, and lighting direction as closely as possible.
+This is not a concept redesign. This is a production visual anchor based on approved assets.
+```
+
+第二阶段：电影感增强版
+
+当资产基本锁住后，再加入镜头调度、光线、前景遮挡、情绪瞬间。
+
+关键写法：
+
+```text
+Preserve the approved assets, but make the image feel like a real shot from a high-end 3D animated feature film, not a character display render.
+
+Cinematic story moment:
+[角色A] is doing [具体动作], with [具体情绪].
+[角色B] reacts with [具体态度].
+The moment should feel like a frame from the episode, not a pose for a design sheet.
+
+Camera and composition:
+Use a 50mm cinematic medium shot, eye-level but slightly over foreground objects.
+Use [柜台/门框/喷瓶/剪刀/窗帘] as soft foreground elements.
+Keep [主角] as emotional focus in the middle ground.
+Keep [镜子/椅子/货架/门窗/道具] visible in the background, softly layered.
+Create clear foreground, middle ground, and background depth.
+
+Lighting:
+Use motivated side-back daylight through window or door.
+Add warm practical fill light.
+Use realistic global illumination, contact shadows, ambient occlusion, subtle dust in light, gentle bloom only on highlights, and clean cinematic contrast.
+```
+
+一句话原则：
+
+```text
+资产锁定解决“像不像项目”，电影调度解决“像不像电影”。
+```
+
+## 四、不要让一张锚点承担所有任务
+
+复杂场景不要一张图解决所有问题。尤其是有镜子、手机、窗外偷看、内外空间、多人表演时，应该拆成：
+
+```text
+A. 主场景锚点
+锁空间布局、光线、材质、角色在空间中的受光。
+
+B. 功能锚点
+专门锁某个复杂戏剧功能，例如镜子反射、手机参考图、窗外偷看、门口内外关系。
+
+C. 角色入场锚点
+锁角色在该场景中的服装准确性、比例、站位、表演尺度。
+```
+
+案例原则：
+
+```text
+美容店主锚点：不强求复杂镜中反射，先锁店内空间和角色受光。
+镜子喜剧锚点：基于主锚点，再专门处理镜中对照、手机发型参考、表情反差。
+窗外偷看锚点：基于主锚点，再处理店内外透视、窗户遮挡和人物剪影。
+```
+
+## 五、整图重生与局部修复的切换标准
+
+当图还没有方向时，可以整图重生。
+
+适合整图重生：
+
+```text
+构图方向错。
+场景氛围错。
+光源系统错。
+电影感完全没有。
+角色和场景整体都没有锁住。
+```
+
+当一张图已经 70%-80% 对了，就不要继续整图重生，应该转局部修复。
+
+适合局部修复：
+
+```text
+帽子比例错。
+服装局部结构错。
+手机朝向错。
+道具拿法错。
+手部姿势错。
+局部饰品错。
+某个角色表情不准。
+鸡蛋花剪刀姿势太摆拍。
+```
+
+原因：
+
+```text
+整图重生会把已经好的电影感、光线、空间、构图重新打乱。
+局部修复能保住已经成功的 80%，只处理最后 20%。
+```
+
+推荐判断：
+
+```text
+如果继续整图重生：可能更好，但也可能别处倒退。
+如果用当前图做底图局部修复：通常更稳。
+```
+
+## 六、锚定图常见失败与修正
+
+失败 1：漂亮但不是项目资产
+
+表现：
+
+```text
+角色服装、帽子、发型被模型重新设计。
+场景从原资产变成新的幻想空间。
+手机里出现真人照片。
+镜子逻辑不可信。
+```
+
+修正：
+
+```text
+Use strict asset references.
+Do not redesign.
+Use Image 1 only for character A, Image 2 only for character B, Image 3 only for environment layout.
+The phone screen shows a 3D animated hairstyle reference, not a real photo.
+```
+
+失败 2：资产锁住但没有电影感
+
+表现：
+
+```text
+像设定检查图。
+角色在摆拍。
+正面平光。
+没有前中后景。
+没有叙事情绪瞬间。
+```
+
+修正：
+
+```text
+not a character display render
+cinematic story moment
+50mm cinematic medium shot
+slightly over foreground objects
+soft foreground elements
+foreground-middle-background depth
+motivated side-back light
+expressive acting
+```
+
+失败 3：电影感有了但局部设定漂
+
+表现：
+
+```text
+帽子太大。
+服装变复杂。
+道具朝向不对。
+动作像摆拍。
+角色与角色之间互动不自然。
+```
+
+修正：
+
+```text
+Preserve the current cinematic camera, lighting, foreground elements, salon layout, depth, and warm film look.
+Only improve character design accuracy and interaction staging.
+Do not change the current environment, lighting, camera angle, or overall cinematic look.
+```
+
+## 七、场景锚定图最终输出应该包含什么
+
+正式交付给用户时，不只给图，还要给判断：
+
+```text
+1. 哪张适合作为主锚点。
+2. 哪些元素可以吸收进最终方向。
+3. 哪些地方不能作为正式锚点，因为会导致后续分镜漂。
+4. 下一步是整图重生还是局部修复。
+5. 如果局部修复，需要明确遮罩区域和修复提示词。
+```
+
+一句话标准：
+
+```text
+锚定图必须先服务生产，再服务漂亮；但最终必须既像项目资产，又像电影镜头。
+```
+
+---
+
+# 18. 后续知识库追加规则
 
 以后如果出现以下情况，需要继续补充知识库：
 

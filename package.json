@@ -1,0 +1,11 @@
+{
+  "name": "ai-3d-film-prompt-knowledge",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "rh:generate": "node scripts/runninghub-generate.mjs"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}
