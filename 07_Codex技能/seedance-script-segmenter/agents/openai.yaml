@@ -1,0 +1,4 @@
+interface:
+  display_name: "Seedance Script Segmenter"
+  short_description: "把剧本拆成不超过15秒的 Seedance 视频提示词"
+  default_prompt: "把下面剧本按 Seedance 2.0 工作流拆成每段不超过15秒的视频提示词，换场景必须断开，保留台词和剧情内容。"
