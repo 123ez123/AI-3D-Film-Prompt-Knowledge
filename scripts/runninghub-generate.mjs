@@ -54,6 +54,13 @@ const MODEL_DEFINITIONS = {
     maxReferenceImages: 10,
     requiresReference: false,
   },
+  'rh-image-g-2-official': {
+    endpoint: '/openapi/v2/rhart-image-g-2-official/image-to-image',
+    textEndpoint: '/openapi/v2/rhart-image-g-2-official/text-to-image',
+    kind: 'image-resolution-official',
+    maxReferenceImages: 10,
+    requiresReference: false,
+  },
   'rh-image-g-1.5-official': {
     endpoint: '/openapi/v2/rhart-image-g-1.5-official/image-to-image',
     kind: 'image-g15',
@@ -86,9 +93,14 @@ Options:
   --prompt-file <path>      Read prompt from a UTF-8 text file.
   --prompt <text>           Prompt text. Used when --prompt-file is not provided.
   --ref <path>              Reference image path. Can be repeated.
-  --model <name>            RunningHub image model. Default: RUNNINGHUB_IMAGE_MODEL or rh-image-g-2.
+  --model <name>            Primary RunningHub image model. Default: RUNNINGHUB_IMAGE_MODEL or rh-image-g-2.
+  --compare-model <name>    Second model to run with the same prompt and references.
+                            Default: RUNNINGHUB_COMPARE_MODEL or rh-image-v2.
+  --no-compare              Run only the primary model.
   --aspect <ratio>          Aspect ratio. Default: 16:9.
-  --image-size <1k|2k|4k>   Resolution tier for supported models. Default: 1k.
+  --image-size <1k|2k|4k>   Resolution tier for supported models. Default: 2k.
+  --quality <low|medium|high|auto>
+                              Quality for official models. Default: medium.
   --size <WxH>              Size for rh-image-g-1.5-official, e.g. 1536*1024.
   --out-dir <path>          Output directory. Default: 05_项目资产/RunningHub生成.
   --name <slug>             Output file prefix.
@@ -106,7 +118,9 @@ function parseArgs(argv) {
   const args = {
     refs: [],
     aspect: '16:9',
-    imageSize: '1k',
+    imageSize: '2k',
+    quality: 'medium',
+    compare: true,
     outDir: DEFAULT_OUTPUT_DIR,
     dryRun: false,
   }
@@ -124,8 +138,11 @@ function parseArgs(argv) {
     else if (arg === '--prompt') args.prompt = next()
     else if (arg === '--ref') args.refs.push(next())
     else if (arg === '--model') args.model = next()
+    else if (arg === '--compare-model') args.compareModel = next()
+    else if (arg === '--no-compare') args.compare = false
     else if (arg === '--aspect') args.aspect = next()
     else if (arg === '--image-size') args.imageSize = next()
+    else if (arg === '--quality') args.quality = next()
     else if (arg === '--size') args.size = next()
     else if (arg === '--out-dir') args.outDir = next()
     else if (arg === '--name') args.name = next()
@@ -263,10 +280,26 @@ function normalizeModel(modelName) {
   return { name: model, ...definition }
 }
 
+function normalizeModels(args) {
+  const primary = normalizeModel(args.model)
+  if (!args.compare) return [primary]
+
+  const compareName = args.compareModel || process.env.RUNNINGHUB_COMPARE_MODEL || 'rh-image-v2'
+  const compare = normalizeModel(compareName)
+  if (compare.name === primary.name) return [primary]
+  return [primary, compare]
+}
+
 function normalizeResolution(value) {
-  const normalized = String(value || '1k').trim().toLowerCase()
+  const normalized = String(value || '2k').trim().toLowerCase()
   if (normalized === '2k' || normalized === '4k') return normalized
   return '1k'
+}
+
+function normalizeQuality(value) {
+  const normalized = String(value || 'medium').trim().toLowerCase()
+  if (['low', 'medium', 'high', 'auto'].includes(normalized)) return normalized
+  return 'medium'
 }
 
 function buildBody({ prompt, model, uploads, args }) {
@@ -303,6 +336,20 @@ function buildBody({ prompt, model, uploads, args }) {
         size: args.size || (args.aspect === '9:16' ? '1024*1536' : args.aspect === '1:1' ? '1024*1024' : '1536*1024'),
         quality: 'medium',
         background: 'auto',
+      },
+    }
+  }
+
+  if (model.kind === 'image-resolution-official') {
+    const endpoint = imageUrls.length === 0 && model.textEndpoint ? model.textEndpoint : model.endpoint
+    return {
+      endpoint,
+      body: {
+        ...(imageUrls.length ? { imageUrls } : {}),
+        prompt,
+        aspectRatio: args.aspect,
+        resolution: normalizeResolution(args.imageSize),
+        quality: normalizeQuality(args.quality),
       },
     }
   }
@@ -374,6 +421,40 @@ async function downloadFile(url, outputPath) {
   await pipeline(response.body, createWriteStream(outputPath))
 }
 
+async function readImageDimensions(filePath) {
+  const buffer = await fs.readFile(filePath)
+  if (
+    buffer.length >= 24 &&
+    buffer[0] === 0x89 &&
+    buffer[1] === 0x50 &&
+    buffer[2] === 0x4e &&
+    buffer[3] === 0x47
+  ) {
+    return {
+      width: buffer.readUInt32BE(16),
+      height: buffer.readUInt32BE(20),
+    }
+  }
+
+  if (buffer.length >= 4 && buffer[0] === 0xff && buffer[1] === 0xd8) {
+    let offset = 2
+    while (offset < buffer.length) {
+      if (buffer[offset] !== 0xff) break
+      const marker = buffer[offset + 1]
+      const length = buffer.readUInt16BE(offset + 2)
+      if (marker >= 0xc0 && marker <= 0xc3) {
+        return {
+          width: buffer.readUInt16BE(offset + 7),
+          height: buffer.readUInt16BE(offset + 5),
+        }
+      }
+      offset += 2 + length
+    }
+  }
+
+  return null
+}
+
 function timestamp() {
   const date = new Date()
   const pad = (number) => String(number).padStart(2, '0')
@@ -407,24 +488,34 @@ async function main() {
   const prompt = (await readPrompt(args)).trim()
   if (!prompt) throw new Error('Prompt is empty')
 
-  const model = normalizeModel(args.model)
-  if (model.requiresReference && args.refs.length === 0) {
-    throw new Error(`${model.name} requires at least one --ref image`)
+  const models = normalizeModels(args)
+  for (const model of models) {
+    if (model.requiresReference && args.refs.length === 0) {
+      throw new Error(`${model.name} requires at least one --ref image`)
+    }
   }
-  const referencePaths = args.refs.map(resolvePath)
-  const selectedReferencePaths = referencePaths.slice(0, model.maxReferenceImages)
 
-  console.log('[runninghub] model:', model.name)
+  const referencePaths = args.refs.map(resolvePath)
+  const maxReferenceImages = Math.max(...models.map((model) => model.maxReferenceImages))
+  const selectedReferencePaths = referencePaths.slice(0, maxReferenceImages)
+
+  console.log('[runninghub] models:', models.map((model) => model.name).join(', '))
   console.log('[runninghub] prompt length:', prompt.length)
   console.log('[runninghub] references:', selectedReferencePaths.length)
 
   if (args.dryRun) {
-    const dryBody = buildBody({ prompt, model, uploads: selectedReferencePaths.map((ref) => ({ downloadUrl: `uploaded://${path.basename(ref)}` })), args })
-    console.log(JSON.stringify({
-      endpoint: dryBody.endpoint,
-      body: dryBody.body,
-      references: selectedReferencePaths,
-    }, null, 2))
+    const uploads = selectedReferencePaths.map((ref) => ({ downloadUrl: `uploaded://${path.basename(ref)}` }))
+    const dryRuns = models.map((model) => {
+      const modelUploads = uploads.slice(0, model.maxReferenceImages)
+      const dryBody = buildBody({ prompt, model, uploads: modelUploads, args })
+      return {
+        model: model.name,
+        endpoint: dryBody.endpoint,
+        body: dryBody.body,
+        references: selectedReferencePaths.slice(0, model.maxReferenceImages),
+      }
+    })
+    console.log(JSON.stringify(dryRuns, null, 2))
     return
   }
 
@@ -434,36 +525,57 @@ async function main() {
     uploads.push(await uploadFile(ref))
   }
 
-  const { endpoint, body } = buildBody({ prompt, model, uploads, args })
-  console.log('[runninghub] endpoint:', endpoint)
-  const taskId = await submitTask(endpoint, body)
-  console.log('[runninghub] submitted task:', taskId)
-  const resolved = await waitTask(taskId, args)
-
   const outDir = resolvePath(args.outDir)
   await fs.mkdir(outDir, { recursive: true })
-  const prefix = `${timestamp()}-${slugify(args.name || model.name)}`
-  const imagePath = path.join(outDir, `${prefix}.png`)
-  const manifestPath = path.join(outDir, `${prefix}.json`)
 
-  await downloadFile(resolved.resultUrl, imagePath)
-  await fs.writeFile(manifestPath, JSON.stringify({
-    createdAt: new Date().toISOString(),
-    model: model.name,
-    endpoint,
-    taskId,
-    prompt,
-    aspectRatio: args.aspect,
-    imageSize: args.imageSize,
-    size: args.size,
-    references: uploads,
-    resultUrl: resolved.resultUrl,
-    imagePath,
-    response: resolved.payload,
-  }, null, 2), 'utf8')
+  const submitted = await Promise.all(models.map(async (model) => {
+    const modelUploads = uploads.slice(0, model.maxReferenceImages)
+    const { endpoint, body } = buildBody({ prompt, model, uploads: modelUploads, args })
+    console.log(`[runninghub] ${model.name} endpoint:`, endpoint)
+    const taskId = await submitTask(endpoint, body)
+    console.log(`[runninghub] ${model.name} submitted task:`, taskId)
+    return { model, endpoint, body, taskId, uploads: modelUploads }
+  }))
 
-  console.log('[runninghub] saved image:', imagePath)
-  console.log('[runninghub] saved manifest:', manifestPath)
+  const resolvedResults = await Promise.all(submitted.map(async (item) => {
+    const resolved = await waitTask(item.taskId, args)
+    const prefix = `${timestamp()}-${slugify(args.name || 'runninghub')}-${item.model.name}`
+    const imagePath = path.join(outDir, `${prefix}.png`)
+    const manifestPath = path.join(outDir, `${prefix}.json`)
+
+    await downloadFile(resolved.resultUrl, imagePath)
+    const dimensions = await readImageDimensions(imagePath)
+    await fs.writeFile(manifestPath, JSON.stringify({
+      createdAt: new Date().toISOString(),
+      model: item.model.name,
+      endpoint: item.endpoint,
+      taskId: item.taskId,
+      request: {
+        aspectRatio: item.body.aspectRatio,
+        resolution: item.body.resolution,
+        quality: item.body.quality,
+        size: item.body.size,
+        referenceCount: Array.isArray(item.body.imageUrls) ? item.body.imageUrls.length : 0,
+        bodyKeys: Object.keys(item.body),
+      },
+      prompt,
+      aspectRatio: args.aspect,
+      imageSize: args.imageSize,
+      quality: args.quality,
+      size: args.size,
+      dimensions,
+      references: item.uploads,
+      resultUrl: resolved.resultUrl,
+      imagePath,
+      response: resolved.payload,
+    }, null, 2), 'utf8')
+
+    console.log(`[runninghub] ${item.model.name} saved image:`, imagePath)
+    console.log(`[runninghub] ${item.model.name} saved manifest:`, manifestPath)
+    return { model: item.model.name, imagePath, manifestPath }
+  }))
+
+  console.log('[runninghub] completed:', JSON.stringify(resolvedResults, null, 2))
 }
 
 main().catch((error) => {
