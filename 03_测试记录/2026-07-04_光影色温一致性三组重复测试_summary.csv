@@ -1,0 +1,4 @@
+group,n,rgb_distance_mean,rgb_distance_std,coverage_distance_mean,coverage_distance_std,value_distance_mean,value_distance_std,luma_profile_distance_mean,luma_profile_distance_std,region_value_distance_mean,region_value_distance_std,dark_pct_mean,dark_pct_std,warm_pct_mean,warm_pct_std,cool_pct_mean,cool_pct_std,luma_shadow_pct_mean,luma_shadow_pct_std,luma_midtone_pct_mean,luma_midtone_pct_std,luma_highlight_pct_mean,luma_highlight_pct_std
+kelvin_ratio,3,12.196,2.6314,0.0248,0.0124,0.0281,0.0088,0.0605,0.0172,0.1176,0.0168,0.937,0.0104,0.0878,0.0133,0.0201,0.0027,0.8125,0.0131,0.1787,0.011,0.0088,0.0022
+same_lighting_text,3,16.2539,2.036,0.0438,0.0087,0.0404,0.008,0.092,0.0129,0.1297,0.0147,0.9508,0.0061,0.0702,0.0063,0.02,0.0027,0.8355,0.01,0.1572,0.0079,0.0074,0.0022
+hybrid_lock,3,19.91,1.8048,0.0481,0.0053,0.0529,0.0053,0.1034,0.013,0.1541,0.0109,0.9532,0.0029,0.0666,0.0047,0.0173,0.0005,0.8434,0.0091,0.1488,0.0094,0.0077,0.0016
